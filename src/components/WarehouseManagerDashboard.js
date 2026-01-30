@@ -6,6 +6,12 @@ const WarehouseManagerDashboard = ({ data, loading }) => {
 
   if (!data) return null;
 
+  // Helper function to safely format numbers
+  const formatCurrency = (value) => {
+    if (value === null || value === undefined || isNaN(value)) return '0';
+    return Number(value).toLocaleString();
+  };
+
   const getStatusClass = (status) => {
     switch (status.toLowerCase()) {
       case 'allowed': return 'status-allowed';
@@ -29,7 +35,7 @@ const WarehouseManagerDashboard = ({ data, loading }) => {
         <div className="summary-cards">
           <div className="summary-card">
             <h3>Pending Cash Across Agents</h3>
-            <div className="value">₹{data.summary.pendingCash.toLocaleString()}</div>
+            <div className="value">₹{formatCurrency(data.summary.pendingCash)}</div>
           </div>
           <div className="summary-card">
             <h3>Total Agents</h3>
@@ -69,9 +75,9 @@ const WarehouseManagerDashboard = ({ data, loading }) => {
                       {agent.codStatus.toUpperCase()}
                     </span>
                   </td>
-                  <td style={{ fontWeight: '600' }}>₹{agent.exposureAmount.toLocaleString()}</td>
+                  <td style={{ fontWeight: '600' }}>₹{formatCurrency(agent.exposureAmount)}</td>
                   <td style={{ fontWeight: '600', color: '#27ae60' }}>
-                    ₹{agent.amountDeposited.toLocaleString()}
+                    ₹{formatCurrency(agent.amountDeposited)}
                   </td>
                 </tr>
               ))}
@@ -89,7 +95,7 @@ const WarehouseManagerDashboard = ({ data, loading }) => {
               <div key={index} className="deposit-item">
                 <div className="deposit-info">
                   <span className="agent-name">{deposit.agentName}</span>
-                  <span className="deposit-amount">₹{deposit.amount.toLocaleString()}</span>
+                  <span className="deposit-amount">₹{formatCurrency(deposit.amount)}</span>
                 </div>
                 <div className="deposit-time">{deposit.time}</div>
               </div>
@@ -112,8 +118,8 @@ const WarehouseManagerDashboard = ({ data, loading }) => {
               <div className="enforcement-value">{data.enforcement.limitedAgents}</div>
             </div>
             <div className="enforcement-item">
-              <div className="enforcement-label">Agents with COD Blocked</div>
-              <div className="enforcement-value">{data.enforcement.blockedAgents}</div>
+              <div className="enforcement-label">High Risk Agents</div>
+              <div className="enforcement-value">{data.enforcement.highRiskAgents}</div>
             </div>
           </div>
         </div>
@@ -141,12 +147,12 @@ const WarehouseManagerDashboard = ({ data, loading }) => {
               
               <div className="detail-row">
                 <span className="detail-label">Current Exposure</span>
-                <span className="detail-value">₹{selectedAgent.exposureAmount.toLocaleString()}</span>
+                <span className="detail-value">₹{formatCurrency(selectedAgent.exposureAmount)}</span>
               </div>
               
               <div className="detail-row">
                 <span className="detail-label">Amount Deposited</span>
-                <span className="detail-value">₹{selectedAgent.amountDeposited.toLocaleString()}</span>
+                <span className="detail-value">₹{formatCurrency(selectedAgent.amountDeposited)}</span>
               </div>
               
               <div className="detail-row">
@@ -156,7 +162,7 @@ const WarehouseManagerDashboard = ({ data, loading }) => {
               
               <div className="detail-row">
                 <span className="detail-label">Daily COD Limit</span>
-                <span className="detail-value">₹{selectedAgent.dailyLimit.toLocaleString()}</span>
+                <span className="detail-value">₹{formatCurrency(selectedAgent.dailyLimit)}</span>
               </div>
             </div>
           </div>

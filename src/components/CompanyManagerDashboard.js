@@ -7,6 +7,12 @@ const CompanyManagerDashboard = ({ data, onSimulate, loading }) => {
 
   if (!data) return null;
 
+  // Helper function to safely format numbers
+  const formatCurrency = (value) => {
+    if (value === null || value === undefined || isNaN(value)) return '0';
+    return Number(value).toLocaleString();
+  };
+
   const getRiskClass = (riskScore) => {
     if (riskScore >= 70) return 'risk-high';
     if (riskScore >= 40) return 'risk-medium';
@@ -50,7 +56,7 @@ const CompanyManagerDashboard = ({ data, onSimulate, loading }) => {
         <div className="summary-cards">
           <div className="summary-card">
             <h3>Total COD Exposure</h3>
-            <div className="value">₹{data.summary.totalExposure.toLocaleString()}</div>
+            <div className="value">₹{formatCurrency(data.summary.totalExposure)}</div>
           </div>
           <div className="summary-card">
             <h3>High-Risk Agents</h3>
@@ -58,7 +64,7 @@ const CompanyManagerDashboard = ({ data, onSimulate, loading }) => {
           </div>
           <div className="summary-card">
             <h3>Total Pending Cash</h3>
-            <div className="value">₹{data.summary.totalPendingCash.toLocaleString()}</div>
+            <div className="value">₹{formatCurrency(data.summary.totalPendingCash)}</div>
           </div>
           <div className="summary-card">
             <h3>Areas Under Restriction</h3>
@@ -132,7 +138,7 @@ const CompanyManagerDashboard = ({ data, onSimulate, loading }) => {
                       {agent.codStatus}
                     </span>
                   </td>
-                  <td style={{ fontWeight: '600' }}>₹{agent.exposureAmount.toLocaleString()}</td>
+                  <td style={{ fontWeight: '600' }}>₹{formatCurrency(agent.exposureAmount)}</td>
                 </tr>
               ))}
             </tbody>

@@ -4,6 +4,12 @@ import DashboardHeader from './DashboardHeader';
 const DeliveryAgentDashboard = ({ data }) => {
   if (!data) return null;
 
+  // Helper function to safely format numbers
+  const formatCurrency = (value) => {
+    if (value === null || value === undefined || isNaN(value)) return '0';
+    return Number(value).toLocaleString();
+  };
+
   const getStatusClass = (status) => {
     switch (status.toLowerCase()) {
       case 'allowed': return 'status-allowed';
@@ -54,7 +60,7 @@ const DeliveryAgentDashboard = ({ data }) => {
             <div className="limits-info">
               <div className="info-row">
                 <span className="info-label">Daily COD Limit</span>
-                <span className="info-value">₹{data.dailyLimit.toLocaleString()}</span>
+                <span className="info-value">₹{formatCurrency(data.dailyLimit)}</span>
               </div>
               <div className="info-subtext">Maximum COD allowed per day</div>
             </div>
@@ -66,11 +72,11 @@ const DeliveryAgentDashboard = ({ data }) => {
             <div className="exposure-info">
               <div className="info-row">
                 <span className="info-label">Current Exposure</span>
-                <span className="info-value">₹{data.currentExposure.toLocaleString()}</span>
+                <span className="info-value">₹{formatCurrency(data.currentExposure)}</span>
               </div>
               <div className="info-row">
                 <span className="info-label">Pending Collections</span>
-                <span className="info-value">₹{data.pendingCollections.toLocaleString()}</span>
+                <span className="info-value">₹{formatCurrency(data.pendingCollections)}</span>
               </div>
             </div>
           </div>
