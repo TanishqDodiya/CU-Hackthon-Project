@@ -10,7 +10,9 @@ const WarehouseManagerDashboard = ({ data, loading }) => {
     switch (status.toLowerCase()) {
       case 'allowed': return 'status-allowed';
       case 'limited': return 'status-limited';
-      case 'blocked': return 'status-disabled';
+      case 'high risk': return 'status-high-risk';
+      case 'high risk (critical)': return 'status-critical';
+      case 'blocked': return 'status-disabled'; // Legacy support
       default: return 'status-limited';
     }
   };

@@ -125,7 +125,9 @@ const CompanyManagerDashboard = ({ data, onSimulate, loading }) => {
                   <td>
                     <span className={`status-badge ${
                       agent.codStatus === 'Allowed' ? 'status-allowed' :
-                      agent.codStatus === 'Limited' ? 'status-limited' : 'status-disabled'
+                      agent.codStatus === 'Limited' ? 'status-limited' : 
+                      agent.codStatus === 'High Risk' ? 'status-high-risk' :
+                      agent.codStatus === 'High Risk (Critical)' ? 'status-critical' : 'status-disabled'
                     }`}>
                       {agent.codStatus}
                     </span>

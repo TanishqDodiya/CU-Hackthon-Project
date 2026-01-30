@@ -6,8 +6,8 @@ class MockApiService {
       dailyLimit: 1000,
       currentExposure: 2500,
       pendingCollections: 800,
-      reason: 'Deposit delay detected (18 hours)',
-      lastDepositTime: 'Last deposit: 2 hours ago'
+      reason: 'Deposit delay detected',
+      lastDepositTime: '11:30 PM, 28 Jan 2026' // Fixed: Absolute timestamp
     };
 
     this.baseWarehouseData = {
@@ -22,7 +22,7 @@ class MockApiService {
           codStatus: 'Allowed',
           exposureAmount: 15000,
           amountDeposited: 12000,
-          lastDeposit: '2 hours ago',
+          lastDeposit: '11:30 PM, 28 Jan 2026', // Fixed: Absolute timestamp
           dailyLimit: 5000
         },
         {
@@ -31,17 +31,17 @@ class MockApiService {
           codStatus: 'Limited',
           exposureAmount: 8000,
           amountDeposited: 6000,
-          lastDeposit: '18 hours ago',
+          lastDeposit: '06:15 AM, 28 Jan 2026', // Fixed: Absolute timestamp
           dailyLimit: 2000
         },
         {
           id: 'AG003',
           name: 'Amit Singh',
-          codStatus: 'Blocked',
+          codStatus: 'High Risk', // Fixed: No longer "Blocked"
           exposureAmount: 12000,
           amountDeposited: 0,
-          lastDeposit: '3 days ago',
-          dailyLimit: 0
+          lastDeposit: '02:45 PM, 26 Jan 2026', // Fixed: Absolute timestamp
+          dailyLimit: 500 // Reduced but not zero
         },
         {
           id: 'AG004',
@@ -49,27 +49,27 @@ class MockApiService {
           codStatus: 'Allowed',
           exposureAmount: 10000,
           amountDeposited: 9500,
-          lastDeposit: '1 hour ago',
+          lastDeposit: '10:20 AM, 29 Jan 2026', // Fixed: Absolute timestamp
           dailyLimit: 4000
         }
       ],
       recentDeposits: [
-        { agentName: 'Rajesh Kumar', amount: 3000, time: '2 hours ago' },
-        { agentName: 'Sunita Devi', amount: 2500, time: '1 hour ago' },
-        { agentName: 'Priya Sharma', amount: 1500, time: '18 hours ago' },
-        { agentName: 'Vikram Patel', amount: 2000, time: '6 hours ago' }
+        { agentName: 'Rajesh Kumar', amount: 3000, time: '11:30 PM, 28 Jan 2026' },
+        { agentName: 'Sunita Devi', amount: 2500, time: '10:20 AM, 29 Jan 2026' },
+        { agentName: 'Priya Sharma', amount: 1500, time: '06:15 AM, 28 Jan 2026' },
+        { agentName: 'Vikram Patel', amount: 2000, time: '03:45 PM, 28 Jan 2026' }
       ],
       enforcement: {
         allowedAgents: 2,
         limitedAgents: 1,
-        blockedAgents: 1
+        highRiskAgents: 1 // Updated: No "blocked" agents
       }
     };
 
     this.baseCompanyData = {
       summary: {
         totalExposure: 245000,
-        highRiskAgents: 3,
+        highRiskAgents: 3, // Updated count
         totalPendingCash: 45000,
         restrictedAreas: 2
       },
@@ -79,7 +79,7 @@ class MockApiService {
           name: 'Rajesh Kumar',
           riskScore: 25,
           riskTrend: 'Stable',
-          codStatus: 'Allowed',
+          codStatus: 'Allowed', // 0-50: Allowed
           exposureAmount: 15000,
           decisionReason: 'Consistent delivery performance',
           exposureBefore: 15000,
@@ -88,9 +88,9 @@ class MockApiService {
         {
           id: 'AG002', 
           name: 'Priya Sharma',
-          riskScore: 45,
+          riskScore: 58,
           riskTrend: 'Increasing',
-          codStatus: 'Limited',
+          codStatus: 'Limited', // 51-70: Limited
           exposureAmount: 8000,
           decisionReason: 'Recent deposit delays observed',
           exposureBefore: 8000,
@@ -101,18 +101,18 @@ class MockApiService {
           name: 'Amit Singh',
           riskScore: 78,
           riskTrend: 'Increasing',
-          codStatus: 'Disabled',
+          codStatus: 'High Risk', // 71-85: High Risk (NOT Disabled)
           exposureAmount: 12000,
-          decisionReason: 'Multiple failed deposits in last week',
+          decisionReason: 'Multiple failed deposits - exposure controlled',
           exposureBefore: 12000,
-          exposureAfter: 0
+          exposureAfter: 8000 // Reduced but not zero
         },
         {
           id: 'AG004',
           name: 'Sunita Devi',
           riskScore: 32,
           riskTrend: 'Decreasing',
-          codStatus: 'Allowed',
+          codStatus: 'Allowed', // 0-50: Allowed
           exposureAmount: 10000,
           decisionReason: 'Improving deposit consistency',
           exposureBefore: 10000,
@@ -121,13 +121,13 @@ class MockApiService {
         {
           id: 'AG005',
           name: 'Vikram Patel',
-          riskScore: 65,
+          riskScore: 90,
           riskTrend: 'Stable',
-          codStatus: 'Limited',
-          exposureAmount: 7500,
-          decisionReason: 'High-risk area assignment',
-          exposureBefore: 7500,
-          exposureAfter: 4500
+          codStatus: 'High Risk (Critical)', // 86-100: High Risk (Critical)
+          exposureAmount: 5000, // Heavily reduced but not zero
+          decisionReason: 'Critical risk level - maximum exposure control',
+          exposureBefore: 15000,
+          exposureAfter: 5000
         }
       ],
       areas: [
@@ -196,32 +196,39 @@ class MockApiService {
     updatedData.summary.highRiskAgents = 4; // One more agent became high risk
     updatedData.summary.restrictedAreas = 3; // One more area restricted
     
-    // Update specific agents
-    updatedData.agents[0].riskScore = 42; // Rajesh Kumar - increased risk
+    // Update specific agents with new COD status rules
+    updatedData.agents[0].riskScore = 55; // Rajesh Kumar - increased risk
     updatedData.agents[0].riskTrend = 'Increasing';
-    updatedData.agents[0].codStatus = 'Limited';
+    updatedData.agents[0].codStatus = 'Limited'; // 51-70: Limited
     updatedData.agents[0].exposureAmount = 7500;
     updatedData.agents[0].decisionReason = 'Late deposit detected in simulation';
     updatedData.agents[0].exposureAfter = 7500;
     
-    updatedData.agents[1].riskScore = 58; // Priya Sharma - further increased
+    updatedData.agents[1].riskScore = 68; // Priya Sharma - further increased
+    updatedData.agents[1].codStatus = 'Limited'; // Still Limited (51-70)
     updatedData.agents[1].exposureAmount = 3000;
     updatedData.agents[1].decisionReason = 'Multiple deposit delays in simulation';
     updatedData.agents[1].exposureAfter = 3000;
     
+    updatedData.agents[2].riskScore = 85; // Amit Singh - high risk
+    updatedData.agents[2].codStatus = 'High Risk'; // 71-85: High Risk (NOT Disabled)
+    updatedData.agents[2].exposureAmount = 6000; // Reduced but not zero
+    updatedData.agents[2].decisionReason = 'Risk threshold reached - exposure controlled';
+    updatedData.agents[2].exposureAfter = 6000;
+    
     updatedData.agents[3].riskScore = 48; // Sunita Devi - increased risk
     updatedData.agents[3].riskTrend = 'Increasing';
-    updatedData.agents[3].codStatus = 'Limited';
-    updatedData.agents[3].exposureAmount = 6000;
+    updatedData.agents[3].codStatus = 'Allowed'; // Still Allowed (0-50)
+    updatedData.agents[3].exposureAmount = 8000;
     updatedData.agents[3].decisionReason = 'Risk increase due to area conditions';
-    updatedData.agents[3].exposureAfter = 6000;
+    updatedData.agents[3].exposureAfter = 8000;
     
-    updatedData.agents[4].riskScore = 72; // Vikram Patel - became high risk
+    updatedData.agents[4].riskScore = 95; // Vikram Patel - critical risk
     updatedData.agents[4].riskTrend = 'Increasing';
-    updatedData.agents[4].codStatus = 'Disabled';
-    updatedData.agents[4].exposureAmount = 0;
-    updatedData.agents[4].decisionReason = 'Exceeded risk threshold in simulation';
-    updatedData.agents[4].exposureAfter = 0;
+    updatedData.agents[4].codStatus = 'High Risk (Critical)'; // 86-100: High Risk (Critical)
+    updatedData.agents[4].exposureAmount = 2000; // Heavily reduced but not zero
+    updatedData.agents[4].decisionReason = 'Critical risk level - maximum control applied';
+    updatedData.agents[4].exposureAfter = 2000;
     
     // Update area risk
     updatedData.areas[0].riskLevel = 'Medium'; // Connaught Place
@@ -242,6 +249,7 @@ class MockApiService {
     // Update summary
     updatedData.summary.restrictedAreas = 4; // More areas restricted
     updatedData.summary.totalExposure = 220000; // Slightly reduced
+    updatedData.summary.highRiskAgents = 4; // More high risk agents
     
     // Update area risks
     updatedData.areas[0].riskLevel = 'High'; // Connaught Place
@@ -253,18 +261,24 @@ class MockApiService {
     updatedData.areas[4].riskLevel = 'High'; // Rohini
     updatedData.areas[4].codPolicy = 'COD Restricted';
     
-    // Update agents in affected areas
-    updatedData.agents[0].riskScore = 55;
+    // Update agents in affected areas with new COD status rules
+    updatedData.agents[0].riskScore = 72;
     updatedData.agents[0].riskTrend = 'Increasing';
-    updatedData.agents[0].codStatus = 'Limited';
-    updatedData.agents[0].exposureAmount = 10000;
-    updatedData.agents[0].decisionReason = 'Area risk increase simulation';
+    updatedData.agents[0].codStatus = 'High Risk'; // 71-85: High Risk
+    updatedData.agents[0].exposureAmount = 8000;
+    updatedData.agents[0].decisionReason = 'Area risk increase - exposure controlled';
     
-    updatedData.agents[3].riskScore = 50;
+    updatedData.agents[1].riskScore = 75;
+    updatedData.agents[1].riskTrend = 'Increasing';
+    updatedData.agents[1].codStatus = 'High Risk'; // 71-85: High Risk
+    updatedData.agents[1].exposureAmount = 4000;
+    updatedData.agents[1].decisionReason = 'High area risk - reduced exposure';
+    
+    updatedData.agents[3].riskScore = 88;
     updatedData.agents[3].riskTrend = 'Increasing';
-    updatedData.agents[3].codStatus = 'Limited';
-    updatedData.agents[3].exposureAmount = 8000;
-    updatedData.agents[3].decisionReason = 'Area risk increase simulation';
+    updatedData.agents[3].codStatus = 'High Risk (Critical)'; // 86-100: High Risk (Critical)
+    updatedData.agents[3].exposureAmount = 3000;
+    updatedData.agents[3].decisionReason = 'Critical area risk - maximum control';
     
     return updatedData;
   }
